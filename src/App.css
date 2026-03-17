@@ -111,24 +111,40 @@
 
 /* SimpleMDE Editor Styling for Split View */
 .EasyMDEContainer {
-  height: 100%;
+  display: flex;
+  flex-direction: column;
 }
 
+/* SimpleMDE toolbar hidden — formatting buttons moved to action bar */
+
 .EasyMDEContainer .CodeMirror {
-  height: calc(100vh - 120px);
   border: none;
   font-size: 14px;
   line-height: 1.6;
 }
 
-.EasyMDEContainer .editor-toolbar {
-  border: none;
-  border-bottom: 1px solid #e5e7eb;
-  background-color: #f9fafb;
+.EasyMDEContainer .CodeMirror-scroll {
+  overflow-y: scroll !important;
+  overflow-x: auto !important;
 }
 
-.EasyMDEContainer .CodeMirror-scroll {
-  min-height: 100%;
+.EasyMDEContainer .editor-toolbar button {
+  width: 22px !important;
+  height: 22px !important;
+  min-width: unset;
+  padding: 0;
+  line-height: 22px;
+}
+
+.EasyMDEContainer .editor-toolbar i.separator {
+  margin: 0 2px;
+}
+
+
+
+/* Hide toolbar when toggled off */
+.hide-toolbar .editor-toolbar {
+  display: none !important;
 }
 
 /* Hide SimpleMDE's built-in preview and side-by-side since we have our own */
@@ -144,15 +160,15 @@
 /* Custom Lucide icons for toolbar */
 .EasyMDEContainer .editor-toolbar button.lucide-toolbar-icon {
   position: relative;
-  width: 30px;
-  height: 30px;
+  width: 22px;
+  height: 22px;
 }
 
 .EasyMDEContainer .editor-toolbar button.lucide-toolbar-icon::before {
   content: '';
   display: inline-block;
-  width: 18px;
-  height: 18px;
+  width: 13px;
+  height: 13px;
   background-size: contain;
   background-repeat: no-repeat;
   background-position: center;
@@ -221,4 +237,3 @@
 .EasyMDEContainer .editor-toolbar button[title="Redo"]::before {
   background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"/></svg>');
 }
- 

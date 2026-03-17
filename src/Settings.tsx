@@ -26,7 +26,7 @@ export const DEFAULT_SETTINGS: PluginSettings = {
   contentAlignment: 'left',
   blockAlignment: 'left',
   contentWidth: 'full',
-  editorViewMode: 'split',
+  editorViewMode: 'preview',
   fontFamily: AVAILABLE_FONTS[0].value,
   fontSize: 16
 };
@@ -295,4 +295,4 @@ const Settings: React.FC<SettingsProps> = ({
   );
 };
 
-export default Settings; 
+export default Settings;
