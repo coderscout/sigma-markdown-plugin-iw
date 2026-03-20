@@ -70,9 +70,20 @@ function Onboarding({ hasTextControl, onOpenSettings }: OnboardingProps) {
             <ol className="list-decimal list-inside space-y-1">
               <li>Create a text control in your Sigma workbook</li>
               <li>In the plugin editor panel, select the text control under <span className="font-medium">Text Control (Markdown Source)</span></li>
-              <li>Enter markdown in the text control or set <span className="font-medium">Mode</span> to "edit" to use the built-in editor</li>
+              <li>
+                <span className="font-medium">Type any value directly into the text control in Sigma</span> — even a single space.
+                This initialises the control type so the plugin can write to it.
+              </li>
+              <li>Set <span className="font-medium">Mode</span> to "edit" to use the built-in editor, or continue entering markdown directly in the text control</li>
               <li>Switch to "preview" mode to display your formatted content</li>
             </ol>
+          </div>
+
+          <div className="mt-4 rounded-md border border-amber-200 bg-amber-50 text-amber-800 px-4 py-3 text-sm flex items-start gap-2">
+            <span className="mt-0.5 shrink-0">⚠️</span>
+            <p>
+              <span className="font-semibold">Control not initialised?</span> If you see a save error in edit mode, the connected text control has never had a value set directly in Sigma and has no type yet. Type any value into the control in Sigma first, then return to the plugin editor.
+            </p>
           </div>
         </div>
       </div>
@@ -81,4 +92,3 @@ function Onboarding({ hasTextControl, onOpenSettings }: OnboardingProps) {
 }
 
 export default Onboarding;
-

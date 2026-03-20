@@ -49,9 +49,15 @@ const App: React.FC = (): React.JSX.Element => {
   const [draftContent, setDraftContent] = useState<string>('');
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState<boolean>(false);
   const [showToolbar, setShowToolbar] = useState<boolean>(false);
+  const [saveError, setSaveError] = useState<'null-type' | 'unknown' | null>(null);
 
-  // Read variable directly — single render hop, no stale closure
-  const [rawMarkdownText] = useVariable(config.textControl ?? '');
+  // Read variable directly — single render hop, no stale closure.
+  // IMPORTANT: passing an empty string to useVariable causes Sigma to attempt
+  // to bind to a null-type variable, which throws "Cannot change null-type
+  // control value" the moment anything tries to write to it. We must pass a
+  // valid, non-empty configId, so we fall back to a sentinel string that will
+  // never match a real control and will simply return undefined safely.
+  const [rawMarkdownText] = useVariable(config.textControl || '__unset__');
 
   // Derive markdownContent synchronously in the same render cycle
   const markdownContent = useMemo(
@@ -150,13 +156,29 @@ const App: React.FC = (): React.JSX.Element => {
   };
 
   const handleSaveMarkdown = async (): Promise<void> => {
+    if (!config.textControl) return;
     try {
-      if (config.textControl) {
-        await client.config.setVariable(config.textControl, draftContent);
-        setHasUnsavedChanges(false);
+      // Pass an empty string when draftContent is empty so Sigma can infer
+      // the control type on first write. A null-type control has never received
+      // a value and will reject setVariable until a typed value is provided.
+      await client.config.setVariable(config.textControl, draftContent ?? '');
+      setHasUnsavedChanges(false);
+      setSaveError(null);
+    } catch (error: any) {
+      const isNullTypeError =
+        typeof error?.message === 'string' &&
+        error.message.includes('null-type');
+      if (isNullTypeError) {
+        setSaveError('null-type');
+        console.warn(
+          'Text control has no type yet. ' +
+          'Set an initial value in the Sigma control directly, then try again.',
+          error
+        );
+      } else {
+        setSaveError('unknown');
+        console.error('Error saving markdown:', error);
       }
-    } catch (error) {
-      console.error('Error saving markdown:', error);
     }
   };
 
@@ -308,7 +330,29 @@ const App: React.FC = (): React.JSX.Element => {
 
           {/* Action Bar */}
           {showToolbar && (
-          <div className="flex items-center justify-between pl-3 pr-10 py-1.5 border-b bg-background">
+          <div className="flex flex-col border-b bg-background">
+            {saveError && (
+              <div className={`flex items-start gap-2 px-3 py-2 text-xs ${saveError === 'null-type' ? 'bg-amber-50 text-amber-800 border-b border-amber-200' : 'bg-red-50 text-red-800 border-b border-red-200'}`}>
+                <span className="mt-0.5 shrink-0">{saveError === 'null-type' ? '⚠️' : '✕'}</span>
+                <span>
+                  {saveError === 'null-type' ? (
+                    <>
+                      <span className="font-semibold">Control not initialised.</span> The connected text control has no value yet and cannot be written to via the plugin. To fix this, type any value directly into the text control in Sigma first, then save again.
+                    </>
+                  ) : (
+                    <>
+                      <span className="font-semibold">Save failed.</span> An unexpected error occurred. Check the browser console for details.
+                    </>
+                  )}
+                </span>
+                <button
+                  className="ml-auto shrink-0 opacity-60 hover:opacity-100"
+                  onClick={() => setSaveError(null)}
+                  title="Dismiss"
+                >✕</button>
+              </div>
+            )}
+            <div className="flex items-center justify-between pl-3 pr-10 py-1.5">
             {hasUnsavedChanges && (
               <span className="text-xs text-yellow-600">Unsaved changes</span>
             )}
@@ -384,6 +428,7 @@ const App: React.FC = (): React.JSX.Element => {
                 Save
               </Button>
             </div>
+          </div>
           </div>
           )}
 
